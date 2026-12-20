@@ -152,7 +152,7 @@
 
 <script>
 /* ============ ⚠ YAHAN RAM MANDIR WALI SHEET KA APPS SCRIPT /exec URL DAALO (Vishrambagh wala NAHI) ============ */
-var API_URL = 'https://script.google.com/macros/s/AKfycbzoClAzSPNwjyyVGdJVzPACZiD3eezemPpOR89S2sxYVitTQRbo5aKFy72o9MwFcm1W/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyn3XsjDA3InHprNMWUkyfokx9yU54LTT2ZRql_s-1Pp5B7KsD0DU1N7ViozL0nOKD2/exec';
 /* ================================================================== */
 
 var _n = 0;
@@ -185,7 +185,7 @@ function apiGet(action, args) {
 /* ============ PAGES ============ */
 var PAGE = (new URLSearchParams(location.search).get('page') || 'counter').toLowerCase();
 var PAGES = {
-  counter: { title: 'Ram Mandir Counter', color: '--terra', tabs: [['receive', '📥 Receive'], ['inward', '📦 Inward'], ['cake', '🎂 Cake Dept'], ['wr', '📤 Outward / Return']] },
+  counter: { title: 'Ram Mandir Counter', color: '--terra', tabs: [['receive', '📥 Receive'], ['inward', '📦 Inward'], ['wr', '📤 Outward / Return']] },
   opening: { title: 'Ram Mandir Opening Stock', color: '--navy', tabs: [['opening', '🧮 Opening Stock Count']] },
   factory: { title: 'Factory: Receive from Ram Mandir', color: '--terra', tabs: [['retrecv', '↩ Receive from Ram Mandir']] },
   report:  { title: 'Ram Mandir Stock Report', color: '--navy', tabs: [['report', '📊 Stock Report']] },
@@ -233,21 +233,21 @@ function renderTabs() {
 }
 function openTab(t) {
   stopCam(); TAB = t; CART = []; DEST = ''; REASON = ''; newSid(); renderTabs();
-  ({ receive: vReceive, retrecv: vReceive, inward: vEntry, cake: vEntry, opening: vEntry, wr: vEntry, cakerep: vCakeRep, report: vReport, reorder: vReorder, summary: vSummary, value: vValue })[t]();
+  ({ receive: vReceive, retrecv: vReceive, inward: vEntry, opening: vEntry, wr: vEntry, cakerep: vCakeRep, report: vReport, reorder: vReorder, summary: vSummary, value: vValue })[t]();
   window.scrollTo(0, 0);
 }
 
 /* ============ ENTRY SCREENS (Inward / Outward / Return) ============ */
+var CAKE = 'Cake Department', DICON = { 'Vishrambagh': '🏪 ', 'Cake Department': '🎂 ', 'Factory': '🏭 ' };
 function entryCfg() {
-  if (TAB === 'cake') return { kinds: null, note: 'Goods taken by the <b>Cake Department</b> for making cakes (Gulab Jamun, Rasmalai, dryfruit, chocolate...). Stock is reduced immediately and a challan is created.', btn: '🎂 Give to Cake Dept + Challan',
-    extra: '<div><span class="lbl">Taken by (Cake Department) *</span><input id="fParty" placeholder="Name of the person who takes the goods" autocomplete="off"></div>' +
-           '<div><span class="lbl">Purpose</span>' + opts('REASON', ['Cake', 'Pastry', 'Decoration', 'Order', 'Other']) + '</div>' };
   if (TAB === 'opening') return { kinds: null, note: 'Scan or search each item and enter the <b>counted quantity</b> at closing time. Save as often as you like. The same item counted in two places is <b>added up</b>. Corrections: edit the "Opening Stock" tab in the sheet.', btn: '💾 Save Count' };
   if (TAB === 'inward') return { kinds: null, note: 'Scan goods bought from outside (namkeen packets, confectionery, cold drinks, snacks...). <b>Goods on a factory dispatch challan must be taken in the "Receive" tab</b> — do not add them here again.', btn: '💾 Save Inward',
     extra: '<div><span class="lbl">Inward date (change for a past entry)</span><input id="fDate" type="date" value="' + todayStr() + '" max="' + todayStr() + '"></div>' +
            '<div class="row"><div><span class="lbl">Supplier (optional)</span><input id="fSup"></div><div><span class="lbl">Bill No (optional)</span><input id="fBill"></div></div>' };
   if (WRMODE === 'OUTWARD') return { kinds: null, note: 'Send goods out of the counter. Stock is reduced immediately and a challan is created. <b>Step 1: select where to send. Step 2: add items.</b>', btn: '📤 Outward + Challan',
-    destFirst: true };
+    destFirst: true,
+    extra: '<div id="cakeExtra" style="' + (DEST === CAKE ? '' : 'display:none') + '"><span class="lbl">Taken by (Cake Department) *</span><input id="fParty" placeholder="Name of the person who takes the goods" autocomplete="off">' +
+           '<span class="lbl" style="margin-top:12px">Purpose</span>' + opts('REASON', ['Cake', 'Pastry', 'Decoration', 'Order', 'Other']) + '</div>' };
   return { kinds: null, note: 'Return goods to a party / supplier. Stock is reduced immediately and a challan is created.', btn: '↩ Return + Challan',
     extra: '<div><span class="lbl">Party name *</span><input id="fParty" placeholder="Enter party / supplier name" autocomplete="off"></div>' +
            '<div><span class="lbl">Reason</span>' + opts('REASON', ['Damaged', 'Expired', 'Excess stock', 'Quality issue', 'Other']) + '</div>' };
@@ -255,7 +255,7 @@ function entryCfg() {
 // Button-style options (no dropdown). v = 'DEST' or 'REASON'
 function opts(v, list) {
   return '<div class="opts" id="o_' + v + '">' + list.map(function (x) {
-    return '<button type="button" class="opt' + (window[v] === x ? ' on' : '') + '" onclick="pickOpt(\'' + v + '\',\'' + x + '\')">' + (v === 'DEST' ? (x === 'Factory' ? '🏭 ' : '🏪 ') : '') + x + '</button>';
+    return '<button type="button" class="opt' + (window[v] === x ? ' on' : '') + '" onclick="pickOpt(\'' + v + '\',\'' + x + '\')">' + (v === 'DEST' ? DICON[x] : '') + x + '</button>';
   }).join('') + '</div>';
 }
 function pickOpt(v, x) {
@@ -264,22 +264,23 @@ function pickOpt(v, x) {
   if (v === 'DEST') {
     if ($('entryArea')) $('entryArea').style.display = '';
     if ($('destHint')) $('destHint').style.display = 'none';
+    if ($('cakeExtra')) $('cakeExtra').style.display = x === CAKE ? '' : 'none';
     if ($('step2Lbl')) $('step2Lbl').textContent = 'Step 2 — Add items for ' + x;
     $('cartLbl').textContent = 'Items → ' + x + ' (' + CART.length + ')'; msg('', true);
-    toast((x === 'Factory' ? '🏭 ' : '🏪 ') + x + ' selected — now add items');
+    toast(DICON[x] + x + ' selected — now add items');
     if (window.innerWidth > 700) $('scan').focus();
   }
 }
 function vEntry() {
   var c = entryCfg();
-  var col = TAB === 'inward' ? 'gold' : TAB === 'cake' ? 'brown' : TAB === 'opening' ? 'navy' : TAB !== 'wr' ? 'terra' : WRMODE === 'RETURN' ? 'terra' : 'navy';
+  var col = TAB === 'inward' ? 'gold' : TAB === 'opening' ? 'navy' : TAB !== 'wr' ? 'terra' : WRMODE === 'RETURN' ? 'terra' : 'navy';
   document.documentElement.style.setProperty('--acc', 'var(--' + col + ')');
   document.documentElement.style.setProperty('--acc-s', 'var(--' + col + '-s)');
   $('view').innerHTML =
     (TAB === 'wr' ? '<div class="seg" style="margin-bottom:14px">' + [['OUTWARD', '📤 Outward'], ['RETURN', '↩ Return']].map(function (m) {
       return '<button class="' + (WRMODE === m[0] ? 'on' : '') + '" onclick="setWR(\'' + m[0] + '\')">' + m[1] + '</button>'; }).join('') + '</div>' : '') +
-    (c.destFirst ? '<div class="box deststep" style="margin-bottom:14px"><span class="lbl">Step 1 — Send to</span>' + opts('DEST', ['Vishrambagh', 'Factory']) +
-      '<div id="destHint" class="note" style="' + (DEST ? 'display:none' : '') + '">👆 Select <b>Vishrambagh</b> or <b>Factory</b> first. Then you can scan / add items.</div></div>' : '') +
+    (c.destFirst ? '<div class="box deststep" style="margin-bottom:14px"><span class="lbl">Step 1 — Send to</span>' + opts('DEST', ['Vishrambagh', CAKE, 'Factory']) +
+      '<div id="destHint" class="note" style="' + (DEST ? 'display:none' : '') + '">👆 Select <b>Vishrambagh</b>, <b>Cake Department</b> or <b>Factory</b> first. Then you can scan / add items.</div></div>' : '') +
     '<div class="grid two" id="entryArea" style="' + (c.destFirst && !DEST ? 'display:none' : '') + '"><div class="box">' +
       (c.destFirst ? '<span class="lbl" id="step2Lbl">Step 2 — Add items for ' + esc(DEST || '') + '</span>' : '') +
       '<div class="note">' + c.note + '</div>' +
@@ -322,7 +323,7 @@ function hideSugg() { if ($('sugg')) $('sugg').style.display = 'none'; }
 function pickSugg(i) { var it = SUGG[i]; if (!it) return; $('search').value = ''; hideSugg(); $('search').blur(); if (allowed(it)) askQty(it); }
 function allowed(it) {
   if (TAB === 'wr' && WRMODE === 'OUTWARD') {
-    if (!DEST) { beep(false); msg('First select: 🏪 Vishrambagh or 🏭 Factory', false); toast('Select Vishrambagh / Factory first'); return false; }
+    if (!DEST) { beep(false); msg('First select: 🏪 Vishrambagh, 🎂 Cake Department or 🏭 Factory', false); toast('Select where to send first'); return false; }
   }
   var k = entryCfg().kinds;
   if (!k || k.indexOf(it.kind) !== -1) return true;
@@ -380,10 +381,11 @@ async function saveEntry() {
     if (TAB === 'opening') r = await api('saveOpening', items, u, SID);
     else if (TAB === 'inward') r = await api('saveInward', items, v('fSup'), v('fBill'), u, SID, v('fDate'));
     else {
-      if (TAB === 'wr' && WRMODE === 'OUTWARD' && !DEST) throw new Error('Select Vishrambagh or Factory');
-      if (TAB === 'cake' && !v('fParty')) { $('fParty').focus(); throw new Error('Please enter who took the goods'); }
-      if (TAB === 'wr' && WRMODE === 'RETURN' && !v('fParty')) { $('fParty').focus(); throw new Error('Please enter the party name'); }
-      r = await api('saveOut', TAB === 'cake' ? 'CAKE' : WRMODE, items, { dest: DEST, party: v('fParty'), reason: REASON }, u, SID);
+      if (TAB === 'wr' && WRMODE === 'OUTWARD' && !DEST) throw new Error('Select Vishrambagh, Cake Department or Factory');
+      var isCake = WRMODE === 'OUTWARD' && DEST === CAKE;
+      if (isCake && !v('fParty')) { $('fParty').focus(); throw new Error('Please enter who took the goods'); }
+      if (WRMODE === 'RETURN' && !v('fParty')) { $('fParty').focus(); throw new Error('Please enter the party name'); }
+      r = await api('saveOut', isCake ? 'CAKE' : WRMODE, items, { dest: DEST, party: v('fParty'), reason: isCake || WRMODE === 'RETURN' ? REASON : '' }, u, SID);
     }
     CART = []; renderCart(); newSid(); if ($('fParty')) $('fParty').value = '';
     if (r.challans) { msg('✔ Challan: ' + r.challans.map(function (c) { return c.challanNo; }).join(', '), true); showChallans(r.challans); if (r.warning) msg('⚠ ' + esc(r.warning), false); }
@@ -803,8 +805,8 @@ function kbFire() {
   kbReset();
   // remove the scanned characters if they were typed into a text box
   if (tgt && typeof tgt.value === 'string' && tgt.value.slice(-code.length) === code) tgt.value = tgt.value.slice(0, -code.length);
-  if (!$('scan')) { toast('Open Inward, Cake Dept or Outward / Return to scan'); return; }
-  if ($('entryArea') && $('entryArea').style.display === 'none') { beep(false); toast('Select Vishrambagh or Factory first'); return; }
+  if (!$('scan')) { toast('Open Inward or Outward / Return to scan'); return; }
+  if ($('entryArea') && $('entryArea').style.display === 'none') { beep(false); toast('Select where to send first'); return; }
   if ($('qtyBd').classList.contains('open')) {
     var q = parseFloat($('popQty').value);
     if (!isNaN(q) && q > 0) confirmQty(); else closeQty();
@@ -832,7 +834,7 @@ document.addEventListener('keydown', function (e) {
 /* ============ AUTO UPDATE (same link, always latest page) ============
    On every open, the page quietly downloads the latest index.html from GitHub (bypassing the browser cache).
    If its APP_VERSION is newer, the cached copy is refreshed and the page reloads once — no link change needed. */
-var APP_VERSION = '2026-12-20.1';
+var APP_VERSION = '2026-12-20.2';
 (function autoUpdate() {
   try {
     if (location.protocol.indexOf('http') !== 0 || !window.fetch) return;
